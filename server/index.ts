@@ -27,10 +27,13 @@ export async function createApp(): Promise<{
   const server = createServer(app);
   app.disable("x-powered-by");
   app.set("trust proxy", proxyTrustSetting());
+  // Staging/preview hosts must not be indexed as duplicates of the public domain.
+  const noIndex = process.env.SITE_NOINDEX?.trim().toLowerCase() === "true";
   app.use((req, res, next) => {
     res
       .set("X-Content-Type-Options", "nosniff")
       .set("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (noIndex) res.set("X-Robots-Tag", "noindex, nofollow");
     if (req.path === "/api" || req.path.startsWith("/api/"))
       res.set("Cache-Control", "no-store");
     next();
