@@ -10,6 +10,10 @@ The export includes 28 local media files, 13 database-backed Insights articles, 
 
 No production database credentials, SMTP password, API token, owner session, inquiry records, customer submissions, prospect lists, email logs, or delivery receipts are included. Legacy website prospecting remains archived and its outbound sender is disabled.
 
+## Running without a database
+
+`DATABASE_URL` is optional. When it is blank, the 13 Insights articles in `content/insights.json` are served from the bundled source (publish times still apply), and the contact, trade and Bottleneck Check forms are delivered by owner email only. Nothing is stored, so a form shows the visitor an error and asks them to email jwells@jrworksts.com directly if its notification cannot be sent. Admin login still works; the assessment list is empty. Content automation requires a database and stays off. Skip `db:migrate` and `db:seed` in this mode.
+
 ## Quick start
 
 Use Node.js 22.12 or later and pnpm 10. Configure an independent MySQL database before using forms, dynamic articles, or administration features that persist data.

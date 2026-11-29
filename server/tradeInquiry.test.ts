@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./runtime/context";
 
 const mocks = vi.hoisted(() => ({
@@ -42,8 +42,14 @@ const sharedFields = {
 describe("trade.submit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // These cases cover the optional stored-submission path.
+    vi.stubEnv("DATABASE_URL", "mysql://test-only@localhost/test");
     mocks.insertTradeInquiry.mockResolvedValue(73);
     mocks.sendSubmissionNotificationEmail.mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("stores and sends a branded email for a buyer sourcing request", async () => {

@@ -7,6 +7,18 @@ import { TRPCError } from "@trpc/server";
 import { getAllInsightsArticles, getInsightsArticleBySlug, insertBottleneckAssessment, getAllBottleneckAssessments, getOutreachDashboardData, insertContactInquiry, insertTradeInquiry } from "./db";
 import { safeHttpUrl, sendSubmissionNotificationEmail } from "./emailHelper";
 
+/** Forms are stored only when a database is configured; otherwise the owner email is the record. */
+const databaseConfigured = () => Boolean(process.env.DATABASE_URL?.trim());
+
+/** Without storage, an undelivered email would silently lose the submission, so surface an error instead. */
+function requireRecorded(id: number | null, notified: boolean) {
+  if (id === null && !notified)
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "We could not send your request right now. Please email jwells@jrworksts.com directly.",
+    });
+}
+
 export const appRouter = router({
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -82,7 +94,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const id = await insertBottleneckAssessment({
+        const id = databaseConfigured() ? await insertBottleneckAssessment({
           name: input.name,
           company: input.company,
           email: input.email,
@@ -99,7 +111,7 @@ export const appRouter = router({
           ownerDependencyIssues: JSON.stringify(input.ownerDependencyIssues),
           biggestChallenge: input.biggestChallenge || null,
           desiredOutcome: input.desiredOutcome || null,
-        });
+        }) : null;
 
         const notified = await sendSubmissionNotificationEmail({
           subject: `New Bottleneck Check Submission from ${input.name}`,
@@ -130,6 +142,7 @@ export const appRouter = router({
           ].join("\n\n"),
         });
 
+        requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
   }),
@@ -207,7 +220,7 @@ export const appRouter = router({
           teaming: "Teaming Opportunity Inquiry",
         } as const;
 
-        const id = await insertContactInquiry({
+        const id = databaseConfigured() ? await insertContactInquiry({
           requestType: input.requestType,
           name: input.name,
           organization: organization || null,
@@ -219,7 +232,7 @@ export const appRouter = router({
           workstream: input.workstream || null,
           timing: timing || null,
           message,
-        });
+        }) : null;
 
         const notified = await sendSubmissionNotificationEmail({
           subject: `${requestLabels[input.requestType]} from ${input.name}`,
@@ -242,6 +255,7 @@ export const appRouter = router({
           message,
         });
 
+        requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
   }),
@@ -273,7 +287,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const isBuyer = input.inquiryType === "buyer";
         const inquiryLabel = isBuyer ? "Buyer Sourcing Request" : "Supplier Partnership Inquiry";
-        const id = await insertTradeInquiry({
+        const id = databaseConfigured() ? await insertTradeInquiry({
           inquiryType: input.inquiryType,
           company: input.company,
           contactName: input.contactName,
@@ -291,7 +305,7 @@ export const appRouter = router({
           certifications: input.certifications || null,
           targetMarkets: input.targetMarkets || null,
           additionalInformation: input.additionalInformation || null,
-        });
+        }) : null;
 
         const fields = isBuyer
           ? [
@@ -334,6 +348,7 @@ export const appRouter = router({
           message: input.additionalInformation || "Not provided",
         });
 
+        requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
   }),

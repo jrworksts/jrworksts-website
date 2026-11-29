@@ -11,6 +11,7 @@ import {
   ContactInquiry, InsertContactInquiry, contactInquiries,
   TradeInquiry, InsertTradeInquiry, tradeInquiries,
 } from "../drizzle/schema";
+import { getBundledInsightsArticleBySlug, getBundledInsightsArticles } from "./bundledInsights";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -97,10 +98,11 @@ export async function getUserByOpenId(openId: string) {
 
 // TODO: add feature queries here as your schema grows.
 
-/** Fetch all live articles ordered newest-first. Scheduled articles stay private until publish time. */
+/** Fetch all live articles ordered newest-first. Scheduled articles stay private until publish time.
+ * Without DATABASE_URL, serves the bundled content/insights.json snapshot. */
 export async function getAllInsightsArticles(): Promise<InsightsArticle[]> {
   const db = await getDb();
-  if (!db) return [];
+  if (!db) return getBundledInsightsArticles();
   return db
     .select()
     .from(insightsArticles)
@@ -118,7 +120,7 @@ export async function getAllStoredInsightsArticles(): Promise<InsightsArticle[]>
 /** Fetch a single article by slug. */
 export async function getInsightsArticleBySlug(slug: string): Promise<InsightsArticle | undefined> {
   const db = await getDb();
-  if (!db) return undefined;
+  if (!db) return getBundledInsightsArticleBySlug(slug);
   const result = await db
     .select()
     .from(insightsArticles)

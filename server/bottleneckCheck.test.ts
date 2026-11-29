@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./runtime/context";
 
 const mocks = vi.hoisted(() => ({
@@ -33,8 +33,14 @@ function createPublicContext(): TrpcContext {
 describe("bottleneckCheck.submit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // These cases cover the optional stored-submission path.
+    vi.stubEnv("DATABASE_URL", "mysql://test-only@localhost/test");
     mocks.insertBottleneckAssessment.mockResolvedValue(84);
     mocks.sendSubmissionNotificationEmail.mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("delivers the assessment through the branded owner email template", async () => {
