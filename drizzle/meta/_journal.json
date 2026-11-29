@@ -1,0 +1,83 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1780881896887,
+      "tag": "0000_mature_james_howlett",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1780957759697,
+      "tag": "0001_known_martin_li",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1781530152778,
+      "tag": "0002_simple_terror",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1786654685250,
+      "tag": "0003_legal_chamber",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1790711494143,
+      "tag": "0004_adorable_steel_serpent",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1792834417619,
+      "tag": "0005_goofy_hobgoblin",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1792948121216,
+      "tag": "0006_tiny_the_captain",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1792948362058,
+      "tag": "0007_fine_menace",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1793471493390,
+      "tag": "0008_cute_warpath",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1793479231059,
+      "tag": "0009_peaceful_abomination",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1794325928988,
+      "tag": "0010_low_genesis",
+      "breakpoints": true
+    }
+  ]
+}

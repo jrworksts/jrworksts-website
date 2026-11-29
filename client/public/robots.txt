@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Disallow admin/API paths
+Disallow: /api/
+Disallow: /api/trpc/
+
+Sitemap: https://jrworksts.com/sitemap.xml

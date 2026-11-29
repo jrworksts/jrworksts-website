@@ -1,0 +1,1 @@
+ALTER TABLE `outreach_prospects` ADD CONSTRAINT `outreach_prospects_email_unique` UNIQUE(`email`);

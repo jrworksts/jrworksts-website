@@ -1,0 +1,74 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # The image entrypoint URL-encodes these values into DATABASE_URL with host db.
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jrworks}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set a long random SESSION_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      CANONICAL_ORIGIN: ${CANONICAL_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ARTICLE_PUBLISH_TOKEN: ${ARTICLE_PUBLISH_TOKEN:-}
+      # Optional form notification credentials; blank credentials disable SMTP.
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      CONTACT_NOTIFICATION_EMAIL: ${CONTACT_NOTIFICATION_EMAIL:-}
+      # Deliberately fixed off. This stack never starts a scheduler or content job.
+      ENABLE_CONTENT_AUTOMATION: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    # No scheduler, cron service, or automatic migrations run in this stack.
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jrworks}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # mysqladmin ping tests availability; no password is embedded in the command.
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # Manually invoked only. Never a dependency of the public application.
+  setup:
+    profiles: ["setup"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jrworks}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        DATABASE_URL="$$(node --input-type=module -e 'const e=process.env,c=encodeURIComponent;process.stdout.write("mysql://"+c(e.MYSQL_USER)+":"+c(e.MYSQL_PASSWORD)+"@db:3306/"+c(e.MYSQL_DATABASE||"jrworks"));')"
+        export DATABASE_URL
+        pnpm db:migrate
+        pnpm db:seed
+
+volumes:
+  mysql-data:

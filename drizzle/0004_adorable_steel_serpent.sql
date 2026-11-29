@@ -1,0 +1,22 @@
+CREATE TABLE `trade_inquiries` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`inquiryType` enum('buyer','supplier') NOT NULL,
+	`company` varchar(512) NOT NULL,
+	`contactName` varchar(256) NOT NULL,
+	`businessEmail` varchar(320) NOT NULL,
+	`phone` varchar(64),
+	`country` varchar(128) NOT NULL,
+	`website` varchar(512),
+	`productCommodity` text,
+	`estimatedQuantity` varchar(256),
+	`specifications` text,
+	`destinationMarket` varchar(256),
+	`targetDeliveryWindow` varchar(256),
+	`supplyCapacity` varchar(256),
+	`currentExportMarkets` text,
+	`certifications` text,
+	`targetMarkets` text,
+	`additionalInformation` text,
+	`submittedAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `trade_inquiries_id` PRIMARY KEY(`id`)
+);

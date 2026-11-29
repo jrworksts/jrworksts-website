@@ -1,0 +1,142 @@
+[
+  {
+    "path": "/assets/HUBZoneCertified_a8efe1de.png",
+    "bytes": 72947,
+    "sha256": "a7759b0e36cbd3a8b1f1aef0f1323b9ba1aabdafa3f7133a716265bcdace389a"
+  },
+  {
+    "path": "/assets/JRWorks_Capability_Statement_bccdb41f.pdf",
+    "bytes": 50586,
+    "sha256": "4eb3b2eee16e4666e29f89d8e263900d7691b50027bf1201fe3e64fba93728c4"
+  },
+  {
+    "path": "/assets/JRWorks_accessibility_Capability_Statement_1dee2198.pdf",
+    "bytes": 293374,
+    "sha256": "f5466cb28aa4944f5b2017a5b4ca347bf62aa49d3c89ed8abe67eadac4fb04b2"
+  },
+  {
+    "path": "/assets/JRWorks_communications_Capability_Statement_784ff9e7.pdf",
+    "bytes": 293532,
+    "sha256": "8ea44734788c40007836fe73a17ccea5b4ffb09ee1123d65639e2e4653441179"
+  },
+  {
+    "path": "/assets/JRWorks_digital_modernization_Capability_Statement_569e001d.pdf",
+    "bytes": 293247,
+    "sha256": "786269eebab3a1b297017f167cab3fd4a4b940ed5c2494f35f57368c37cfea61"
+  },
+  {
+    "path": "/assets/JRWorks_engagement_Capability_Statement_68015c69.pdf",
+    "bytes": 292911,
+    "sha256": "3e0347a20b5e50b9daed57030d67fadaa8427b42b4c811b91eaa6c9918f3606b"
+  },
+  {
+    "path": "/assets/JRWorks_place_Capability_Statement_270a70e1.pdf",
+    "bytes": 293375,
+    "sha256": "603fbbd2fa3da8a19fb9fdac7901dcab8d238be78a1a6e980a252664c059653b"
+  },
+  {
+    "path": "/assets/JRWorks_research_Capability_Statement_55eda8ad.pdf",
+    "bytes": 293145,
+    "sha256": "0dcc879b474732acba4ae6baf4f1b9622942d226f8cd20ad5d79f8bc63e52f37"
+  },
+  {
+    "path": "/assets/article_v2_coverletter_88de178b.webp",
+    "bytes": 86586,
+    "sha256": "0f91942a8ef6fda5f687018740b235fa893988deed0c1718adc69900bf4abc9e"
+  },
+  {
+    "path": "/assets/article_v2_hero_496c1df2.webp",
+    "bytes": 62572,
+    "sha256": "a12dc1bb646b2780cee486d9c2ad1d1b65cc7e29761511bd1a6932b148231c54"
+  },
+  {
+    "path": "/assets/article_v2_profile_085b00e4.webp",
+    "bytes": 77036,
+    "sha256": "dc9ac843d2036afb714250a84b2be2e0ebeb52663d2a20c372885bc9e5d52aeb"
+  },
+  {
+    "path": "/assets/article_v2_results_e0ac4338.webp",
+    "bytes": 99522,
+    "sha256": "8a868dbf48706b9bb9ae684d841cbe7aaec032673f42a6b385a363bdd2b2bc07"
+  },
+  {
+    "path": "/assets/article_v2_resume_e9f2f3b9.webp",
+    "bytes": 136740,
+    "sha256": "1065ee2e6ec23c01feea85f7420789a1d0ec2bd6b0e2245dc9103e8deb0192ea"
+  },
+  {
+    "path": "/assets/article_v2_robot_3356f48a.webp",
+    "bytes": 233336,
+    "sha256": "f5d17723b6fad2ae20593a09de09b882c927cd40cdb2e53946928e52ebae15a8"
+  },
+  {
+    "path": "/assets/article_v2_search_339894f4.webp",
+    "bytes": 105058,
+    "sha256": "1ffc7e074598d69058f5b3b86de1957cc9f1c997fdb541daeaa34ab510daa8cb"
+  },
+  {
+    "path": "/assets/awarded-vendor-logo_eb518a2a.png",
+    "bytes": 174689,
+    "sha256": "0feaee981884016745db899d7a65110d850a9ecb29d5c7d46db01ad86c952bef"
+  },
+  {
+    "path": "/assets/certification-mark_ead4d41f.png",
+    "bytes": 40729,
+    "sha256": "ae1daea8ef1a5df7a3e2d6a0c7f23e798656e9c966fe34e2ce6f6e63c6c4b187"
+  },
+  {
+    "path": "/assets/cs-construction_653c1b06.jpg",
+    "bytes": 5194688,
+    "sha256": "337d1aa0046183e8e0d9fcf2ad4981c16444c684b2ef2ecb5889997dec2f5220"
+  },
+  {
+    "path": "/assets/cs-healthcare_edd3c73a.jpg",
+    "bytes": 4693581,
+    "sha256": "b30a6b46cc40be5d9bfdc9280080dca51c8cd2f3e80180b9f010335084685071"
+  },
+  {
+    "path": "/assets/cs-hvac_051a98f5.jpg",
+    "bytes": 4877774,
+    "sha256": "44e404506b8928fd02c859c201c6b7b2c1f2beb1d4e910a2715d80f2ecb74974"
+  },
+  {
+    "path": "/assets/cs-lawfirm_08e43aac.jpg",
+    "bytes": 4654741,
+    "sha256": "d42b9cfdf14d6a146487864fd5205204f10f82b69c89ff04f42a3ad5498e2ff9"
+  },
+  {
+    "path": "/assets/cs-nonprofit_056b8f1d.jpg",
+    "bytes": 4917301,
+    "sha256": "e13c83e23769cf7e0e89f6159feaaceeff4c76859c23e50f5aefe3e0bd2e4747"
+  },
+  {
+    "path": "/assets/cs-restaurant_b81313e8.jpg",
+    "bytes": 5280334,
+    "sha256": "a173921534da12c6041b74dc17350b9679bf7a3388a2d7fe06e5faf72e575f89"
+  },
+  {
+    "path": "/assets/cs-retail_0b276400.jpg",
+    "bytes": 4984756,
+    "sha256": "5872bec43a38204eb659356f8937a2cd196c67db060e0d3cf0b4e786bb0f3b4f"
+  },
+  {
+    "path": "/assets/cs-social_72e4e0d6.jpg",
+    "bytes": 4532879,
+    "sha256": "6e08ad407fb8e21968fbbfdb2af99d4c11c151201751c0b9d86e5f846e4f9872"
+  },
+  {
+    "path": "/assets/jeremy-wells_dbcd0616.png",
+    "bytes": 1150099,
+    "sha256": "9d0d205a5d8960d69552f5b18417fecde4fbb39530c54de7e15a54fe711cf152"
+  },
+  {
+    "path": "/assets/jrworks-logo_56c8c8cb.png",
+    "bytes": 257139,
+    "sha256": "27275ac3906a06471afedca7705e25104137426b3c25f7e82fc2e06d60161ed3"
+  },
+  {
+    "path": "/assets/jrworks-public-purpose-social-card_75fe4c96.png",
+    "bytes": 3724158,
+    "sha256": "74265670fc01d70017ea387ccc09968710c1949786f2db003f0e9ac135f53446"
+  }
+]

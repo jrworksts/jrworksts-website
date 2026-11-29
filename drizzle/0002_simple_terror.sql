@@ -1,0 +1,21 @@
+CREATE TABLE `bottleneck_assessments` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`name` varchar(256) NOT NULL,
+	`company` varchar(256) NOT NULL,
+	`email` varchar(320) NOT NULL,
+	`phone` varchar(32),
+	`website` varchar(512),
+	`industry` varchar(128),
+	`teamSize` varchar(64),
+	`salesIssues` text,
+	`followUpIssues` text,
+	`operationsIssues` text,
+	`technologyIssues` text,
+	`marketingIssues` text,
+	`dataIssues` text,
+	`ownerDependencyIssues` text,
+	`biggestChallenge` text,
+	`desiredOutcome` text,
+	`submittedAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `bottleneck_assessments_id` PRIMARY KEY(`id`)
+);

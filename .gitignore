@@ -1,0 +1,49 @@
+# Dependencies and package-manager caches
+node_modules/
+.pnpm-store/
+.npm/
+
+# Build outputs and generated caches
+dist/
+build/
+coverage/
+.nyc_output/
+.cache/
+*.tsbuildinfo
+*.tgz
+
+# Local environment and credentials; only the blank example is versioned
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Logs and runtime data
+logs/
+*.log
+*.pid
+*.pid.lock
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+mysql-data/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Temporary and platform-generated artifacts
+tmp/
+temp/
+.webdev/
+.project-config.json

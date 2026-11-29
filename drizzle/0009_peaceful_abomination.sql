@@ -1,0 +1,1 @@
+ALTER TABLE `daily_insight_publications` MODIFY COLUMN `status` enum('generating','scheduled','published','failed') NOT NULL DEFAULT 'generating';
