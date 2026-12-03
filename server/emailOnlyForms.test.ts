@@ -24,6 +24,7 @@ vi.mock("./emailHelper", () => ({
 }));
 
 import { appRouter } from "./routers";
+import { resetSubmitRateLimit } from "./runtime/spamGuard";
 
 const caller = () =>
   appRouter.createCaller({
@@ -59,6 +60,8 @@ const submissions = {
 describe("forms without a database", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // The spam guard's per-address limit is module state; start each case fresh.
+    resetSubmitRateLimit();
     vi.stubEnv("DATABASE_URL", "");
   });
   afterEach(() => {
@@ -90,4 +93,34 @@ describe("forms without a database", () => {
       );
     }
   );
+});
+
+describe("spam guard on public forms", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetSubmitRateLimit();
+    vi.stubEnv("DATABASE_URL", "");
+    mocks.sendSubmissionNotificationEmail.mockResolvedValue(true);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("quietly drops a submission that fills the honeypot and sends no email", async () => {
+    await expect(
+      caller().contact.submit({
+        name: "Procurement Contact",
+        email: "procurement@example.gov",
+        message: "Please send the capability statement.",
+        companyFax: "555-0100",
+      })
+    ).resolves.toEqual({ success: true, notified: true, id: null });
+    expect(mocks.sendSubmissionNotificationEmail).not.toHaveBeenCalled();
+  });
+
+  it("refuses the sixth submission from one address within ten minutes", async () => {
+    for (let i = 0; i < 5; i++) await submissions.contact();
+    await expect(submissions.contact()).rejects.toThrow("Too many submissions");
+    expect(mocks.sendSubmissionNotificationEmail).toHaveBeenCalledTimes(5);
+  });
 });
