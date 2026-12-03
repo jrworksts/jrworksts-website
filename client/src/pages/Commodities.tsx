@@ -6,6 +6,7 @@ import SEO from "@/components/SEO";
 import { PageHero, SectionHeading } from "@/components/PublicPageSections";
 import { useFadeUp } from "@/hooks/useFadeUp";
 import { trpc } from "@/lib/trpc";
+import { useSpamTrap } from "@/components/SpamTrap";
 
 type InquiryType = "buyer" | "supplier";
 
@@ -71,6 +72,7 @@ const labelClass = "mb-2 block font-['Montserrat'] text-[10px] font-bold upperca
 
 function TradeInquiryForm({ inquiryType }: { inquiryType: InquiryType }) {
   const [form, setForm] = useState<TradeFormValues>(emptyTradeForm);
+  const { spamFields, trap } = useSpamTrap();
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const submitTrade = trpc.trade.submit.useMutation({
@@ -90,7 +92,7 @@ function TradeInquiryForm({ inquiryType }: { inquiryType: InquiryType }) {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setErrorMessage(null);
-    submitTrade.mutate({ inquiryType, ...form });
+    submitTrade.mutate({ inquiryType, ...form, ...spamFields });
   }
 
   if (submitted) {
@@ -105,7 +107,8 @@ function TradeInquiryForm({ inquiryType }: { inquiryType: InquiryType }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="border border-[#E5E0D7] bg-[#F7F5F0] p-6 sm:p-9">
+    <form onSubmit={submit} noValidate className="relative border border-[#E5E0D7] bg-[#F7F5F0] p-6 sm:p-9">
+      {trap}
       <div className="mb-8 border-l-2 border-[#E8AE2D] bg-white px-5 py-4">
         <p className="font-['Montserrat'] text-[10px] font-bold uppercase tracking-[0.16em] text-[#C88715]">Global trade inquiry</p>
         <p className="mt-2 text-sm font-semibold text-[#111111]">{isBuyer ? "Buyer sourcing request" : "Supplier partnership inquiry"}</p>

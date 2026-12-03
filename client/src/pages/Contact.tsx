@@ -8,6 +8,7 @@ import { PageHero } from "@/components/PublicPageSections";
 import { credentials, inquiryTypes, type InquiryType } from "@/data/publicAgency";
 import { useFadeUp } from "@/hooks/useFadeUp";
 import { trpc } from "@/lib/trpc";
+import { useSpamTrap } from "@/components/SpamTrap";
 
 const requestOrder: InquiryType[] = ["capabilities", "briefing", "accessibility", "project", "teaming"];
 const requestIcons = { capabilities: FileText, briefing: UsersRound, accessibility: ScanSearch, project: Send, teaming: Handshake };
@@ -30,6 +31,7 @@ export default function Contact() {
   const requestedWorkstream = useMemo(() => new URLSearchParams(search).get("workstream"), [search]);
   const [requestType, setRequestType] = useState<InquiryType>(isInquiryType(requestedType) ? requestedType : "project");
   const [submitted, setSubmitted] = useState(false);
+  const { spamFields, trap } = useSpamTrap();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", organization: "", organizationType: "", email: "", phone: "", website: "", procurementReference: "", workstream: isWorkstream(requestedWorkstream) ? requestedWorkstream : "", timing: "", message: "" });
 
@@ -58,7 +60,7 @@ export default function Contact() {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setErrorMessage(null);
-    submitContact.mutate({ requestType, ...form });
+    submitContact.mutate({ requestType, ...form, ...spamFields });
   }
 
   return (
@@ -84,7 +86,8 @@ export default function Contact() {
 
           <div className="fade-up" style={{ transitionDelay: "100ms" }}>
             {submitted ? <div className="border border-[#E8AE2D]/35 bg-[#FFF9E9] p-10 text-center sm:p-14"><CheckCircle2 size={42} className="mx-auto text-[#C88715]" aria-hidden="true" /><h2 className="mt-6 font-['Montserrat'] text-3xl font-black tracking-tight text-[#111111]">Request received.</h2><p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#635F58]">Thank you for contacting JRWorks. We will review your request and respond within one business day.</p><button type="button" onClick={() => { setSubmitted(false); setForm({ name: "", organization: "", organizationType: "", email: "", phone: "", website: "", procurementReference: "", workstream: "", timing: "", message: "" }); }} className="btn-gold mt-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]">Submit another request</button></div> :
-              <form onSubmit={submit} className="border border-[#E5E0D7] bg-[#F7F5F0] p-6 sm:p-9" noValidate>
+              <form onSubmit={submit} className="relative border border-[#E5E0D7] bg-[#F7F5F0] p-6 sm:p-9" noValidate>
+                {trap}
                 <div className="mb-8 border-l-2 border-[#E8AE2D] bg-white px-5 py-4"><p className="font-['Montserrat'] text-[10px] font-bold uppercase tracking-[0.16em] text-[#C88715]">Selected route</p><p className="mt-2 text-sm font-semibold text-[#111111]">{selectedRequest.label}</p></div>
                 {errorMessage && <div role="alert" className="mb-6 flex gap-3 border border-red-200 bg-red-50 p-4 text-red-700"><AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" /><p className="text-sm leading-relaxed">{errorMessage}</p></div>}
                 <div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="name" className={labelClass}>Name <span aria-hidden="true">*</span></label><input id="name" name="name" autoComplete="name" required value={form.name} onChange={updateField} disabled={isLoading} className={inputClass} placeholder="Your full name" /></div><div><label htmlFor="organization" className={labelClass}>Organization</label><input id="organization" name="organization" autoComplete="organization" value={form.organization} onChange={updateField} disabled={isLoading} className={inputClass} placeholder="Agency, institution, or company" /></div></div>

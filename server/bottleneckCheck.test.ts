@@ -21,6 +21,7 @@ vi.mock("./emailHelper", () => ({
 }));
 
 import { appRouter } from "./routers";
+import { resetSubmitRateLimit } from "./runtime/spamGuard";
 
 function createPublicContext(): TrpcContext {
   return {
@@ -33,6 +34,8 @@ function createPublicContext(): TrpcContext {
 describe("bottleneckCheck.submit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // The spam guard's per-address limit is module state; start each case fresh.
+    resetSubmitRateLimit();
     // These cases cover the optional stored-submission path.
     vi.stubEnv("DATABASE_URL", "mysql://test-only@localhost/test");
     mocks.insertBottleneckAssessment.mockResolvedValue(84);
