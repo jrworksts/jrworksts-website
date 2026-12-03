@@ -124,3 +124,59 @@ describe("spam guard on public forms", () => {
     expect(mocks.sendSubmissionNotificationEmail).toHaveBeenCalledTimes(5);
   });
 });
+
+describe("caught submissions are emailed for review, not discarded", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetSubmitRateLimit();
+    vi.stubEnv("DATABASE_URL", "mysql://test-only@localhost/test");
+    mocks.sendSubmissionNotificationEmail.mockResolvedValue(true);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  const subjectOfLastEmail = () =>
+    mocks.sendSubmissionNotificationEmail.mock.calls.at(-1)?.[0]?.subject as string;
+
+  it("emails a gibberish submission with a flagged subject and stores nothing", async () => {
+    await expect(
+      caller().contact.submit({
+        name: "Wrlk Ysbvxim",
+        email: "bot@example.com",
+        message: "RxuMXjBpaloJkgXkYvUt",
+      })
+    ).resolves.toEqual({ success: true, notified: true, id: null });
+    expect(mocks.sendSubmissionNotificationEmail).toHaveBeenCalledTimes(1);
+    expect(subjectOfLastEmail()).toMatch(/^\[Spam filter caught – gibberish\] /);
+    expect(mocks.insertContactInquiry).not.toHaveBeenCalled();
+  });
+
+  it("emails a too-fast submission with a flagged subject", async () => {
+    await caller().trade.submit({
+      inquiryType: "buyer",
+      company: "Example Buyer",
+      contactName: "Buyer Contact",
+      businessEmail: "buyer@example.com",
+      country: "United States",
+      productCommodity: "Example commodity",
+      startedAt: Date.now() - 500,
+    });
+    expect(subjectOfLastEmail()).toMatch(/^\[Spam filter caught – too-fast\] /);
+    expect(mocks.insertTradeInquiry).not.toHaveBeenCalled();
+  });
+
+  it("leaves a normal submission's subject unflagged", async () => {
+    await submissions.bottleneckCheck();
+    expect(subjectOfLastEmail()).not.toMatch(/Spam filter caught/);
+    expect(mocks.insertBottleneckAssessment).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs rate-limit refusals so they can be alerted on", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (let i = 0; i < 5; i++) await submissions.contact();
+    await expect(submissions.contact()).rejects.toThrow("Too many submissions");
+    expect(warn).toHaveBeenCalledWith("[spam-guard] rate-limited contact submission");
+    warn.mockRestore();
+  });
+});

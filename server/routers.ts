@@ -20,29 +20,43 @@ const spamFields = {
 type RequestLike = { ip?: string; socket?: { remoteAddress?: string } };
 
 /**
- * Rate-limits public forms per address and decides whether a submission is automated.
- * Returns true when the submission should be dropped quietly.
+ * Rate-limits public forms per address and checks whether a submission looks automated.
+ * Returns null for a normal submission, or the reason it was caught.
+ * Honeypot hits are near-certain bots and are dropped silently. Other reasons
+ * ("too-fast", "gibberish") can catch a real person, so those are still emailed
+ * to the owner with a flagged subject instead of being discarded.
  */
-function dropAsSpam(
+function spamCheck(
   form: string,
   req: RequestLike,
   input: { companyFax?: string; startedAt?: number },
   nameFields: string[],
   textFields: string[],
-): boolean {
+): string | null {
   const key = req.ip || req.socket?.remoteAddress || "unknown";
-  if (!checkSubmitRateLimit(key))
+  if (!checkSubmitRateLimit(key)) {
+    console.warn(`[spam-guard] rate-limited ${form} submission`);
     throw new TRPCError({
       code: "TOO_MANY_REQUESTS",
       message: "Too many submissions. Please wait a few minutes or email jwells@jrworksts.com directly.",
     });
+  }
   const reason = spamReason({ honeypot: input.companyFax, startedAt: input.startedAt, nameFields, textFields });
-  if (!reason) return false;
-  console.warn(`[spam-guard] dropped ${form} submission (${reason})`);
-  return true;
+  if (!reason) return null;
+  console.warn(
+    reason === "honeypot"
+      ? `[spam-guard] dropped ${form} submission (honeypot)`
+      : `[spam-guard] caught ${form} submission (${reason}), emailed to owner for review`,
+  );
+  return reason;
 }
 
-/** What a dropped submission returns, so bots see an ordinary success. */
+/** Subject for a caught submission, so the owner can spot it in the inbox. */
+function flagSubject(subject: string, caught: string | null): string {
+  return caught ? `[Spam filter caught – ${caught}] ${subject}` : subject;
+}
+
+/** What a dropped or caught submission returns, so bots see an ordinary success. */
 const quietSuccess = { success: true, notified: true, id: null } as const;
 
 /** Without storage, an undelivered email would silently lose the submission, so surface an error instead. */
@@ -130,9 +144,9 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
-        if (dropAsSpam("bottleneck", ctx.req, input, [input.name, input.company], [input.biggestChallenge, input.desiredOutcome, input.industry]))
-          return quietSuccess;
-        const id = databaseConfigured() ? await insertBottleneckAssessment({
+        const caught = spamCheck("bottleneck", ctx.req, input, [input.name, input.company], [input.biggestChallenge, input.desiredOutcome, input.industry]);
+        if (caught === "honeypot") return quietSuccess;
+        const id = !caught && databaseConfigured() ? await insertBottleneckAssessment({
           name: input.name,
           company: input.company,
           email: input.email,
@@ -152,7 +166,7 @@ export const appRouter = router({
         }) : null;
 
         const notified = await sendSubmissionNotificationEmail({
-          subject: `New Bottleneck Check Submission from ${input.name}`,
+          subject: flagSubject(`New Bottleneck Check Submission from ${input.name}`, caught),
           eyebrow: "Commercial services inquiry",
           heading: "New Bottleneck Check Submission",
           requesterName: input.name,
@@ -180,6 +194,7 @@ export const appRouter = router({
           ].join("\n\n"),
         });
 
+        if (caught) return quietSuccess;
         requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
@@ -245,8 +260,8 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
-        if (dropAsSpam("contact", ctx.req, input, [input.name, input.organization || input.company], [input.message || input.challenge, input.procurementReference]))
-          return quietSuccess;
+        const caught = spamCheck("contact", ctx.req, input, [input.name, input.organization || input.company], [input.message || input.challenge, input.procurementReference]);
+        if (caught === "honeypot") return quietSuccess;
         const message = input.message || input.challenge;
         if (!message.trim()) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Please describe your request." });
@@ -261,7 +276,7 @@ export const appRouter = router({
           teaming: "Teaming Opportunity Inquiry",
         } as const;
 
-        const id = databaseConfigured() ? await insertContactInquiry({
+        const id = !caught && databaseConfigured() ? await insertContactInquiry({
           requestType: input.requestType,
           name: input.name,
           organization: organization || null,
@@ -276,7 +291,7 @@ export const appRouter = router({
         }) : null;
 
         const notified = await sendSubmissionNotificationEmail({
-          subject: `${requestLabels[input.requestType]} from ${input.name}`,
+          subject: flagSubject(`${requestLabels[input.requestType]} from ${input.name}`, caught),
           eyebrow: "Public-purpose inquiry",
           heading: requestLabels[input.requestType],
           requesterName: input.name,
@@ -296,6 +311,7 @@ export const appRouter = router({
           message,
         });
 
+        if (caught) return quietSuccess;
         requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
@@ -327,11 +343,11 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
-        if (dropAsSpam("trade", ctx.req, input, [input.contactName, input.company], [input.productCommodity, input.specifications, input.additionalInformation]))
-          return quietSuccess;
+        const caught = spamCheck("trade", ctx.req, input, [input.contactName, input.company], [input.productCommodity, input.specifications, input.additionalInformation]);
+        if (caught === "honeypot") return quietSuccess;
         const isBuyer = input.inquiryType === "buyer";
         const inquiryLabel = isBuyer ? "Buyer Sourcing Request" : "Supplier Partnership Inquiry";
-        const id = databaseConfigured() ? await insertTradeInquiry({
+        const id = !caught && databaseConfigured() ? await insertTradeInquiry({
           inquiryType: input.inquiryType,
           company: input.company,
           contactName: input.contactName,
@@ -378,7 +394,7 @@ export const appRouter = router({
               ["Markets seeking to enter", input.targetMarkets || "Not provided"],
             ];
         const notified = await sendSubmissionNotificationEmail({
-          subject: `${inquiryLabel} from ${input.contactName}`,
+          subject: flagSubject(`${inquiryLabel} from ${input.contactName}`, caught),
           eyebrow: "Global trade and commodities inquiry",
           heading: inquiryLabel,
           requesterName: input.contactName,
@@ -392,6 +408,7 @@ export const appRouter = router({
           message: input.additionalInformation || "Not provided",
         });
 
+        if (caught) return quietSuccess;
         requireRecorded(id, notified);
         return { success: true, notified, id };
       }),
