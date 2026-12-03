@@ -10,6 +10,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { trpc } from "@/lib/trpc";
+import { useSpamTrap } from "@/components/SpamTrap";
 import {
   ArrowRight,
   ArrowLeft,
@@ -161,6 +162,7 @@ const TOTAL_STEPS = 9; // 0 through 8
 export default function BottleneckCheckForm() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormData>(INITIAL);
+  const { spamFields, trap } = useSpamTrap();
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -197,7 +199,7 @@ export default function BottleneckCheckForm() {
 
   const handleSubmit = () => {
     setError(null);
-    submitMutation.mutate(form);
+    submitMutation.mutate({ ...form, ...spamFields });
   };
 
   const progress = Math.round((step / TOTAL_STEPS) * 100);
@@ -254,7 +256,8 @@ export default function BottleneckCheckForm() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#111111]">
+    <div className="relative min-h-screen bg-white text-[#111111]">
+      {trap}
       <SEO
         title="Start Your Bottleneck Check™ | JRWorks Technical Solutions"
         description="Complete the Bottleneck Check™ intake form so we can identify the bottlenecks limiting your growth before your free session."

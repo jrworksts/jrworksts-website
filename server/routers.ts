@@ -6,9 +6,44 @@ import { ENV } from "./runtime/env";
 import { TRPCError } from "@trpc/server";
 import { getAllInsightsArticles, getInsightsArticleBySlug, insertBottleneckAssessment, getAllBottleneckAssessments, getOutreachDashboardData, insertContactInquiry, insertTradeInquiry } from "./db";
 import { safeHttpUrl, sendSubmissionNotificationEmail } from "./emailHelper";
+import { checkSubmitRateLimit, spamReason } from "./runtime/spamGuard";
 
 /** Forms are stored only when a database is configured; otherwise the owner email is the record. */
 const databaseConfigured = () => Boolean(process.env.DATABASE_URL?.trim());
+
+/** Hidden honeypot field and form-open time sent by every public form. */
+const spamFields = {
+  companyFax: z.string().max(500).optional().default(""),
+  startedAt: z.number().optional(),
+};
+
+type RequestLike = { ip?: string; socket?: { remoteAddress?: string } };
+
+/**
+ * Rate-limits public forms per address and decides whether a submission is automated.
+ * Returns true when the submission should be dropped quietly.
+ */
+function dropAsSpam(
+  form: string,
+  req: RequestLike,
+  input: { companyFax?: string; startedAt?: number },
+  nameFields: string[],
+  textFields: string[],
+): boolean {
+  const key = req.ip || req.socket?.remoteAddress || "unknown";
+  if (!checkSubmitRateLimit(key))
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: "Too many submissions. Please wait a few minutes or email jwells@jrworksts.com directly.",
+    });
+  const reason = spamReason({ honeypot: input.companyFax, startedAt: input.startedAt, nameFields, textFields });
+  if (!reason) return false;
+  console.warn(`[spam-guard] dropped ${form} submission (${reason})`);
+  return true;
+}
+
+/** What a dropped submission returns, so bots see an ordinary success. */
+const quietSuccess = { success: true, notified: true, id: null } as const;
 
 /** Without storage, an undelivered email would silently lose the submission, so surface an error instead. */
 function requireRecorded(id: number | null, notified: boolean) {
@@ -91,9 +126,12 @@ export const appRouter = router({
           ownerDependencyIssues: z.array(z.string()).optional().default([]),
           biggestChallenge: z.string().optional().default(""),
           desiredOutcome: z.string().optional().default(""),
+          ...spamFields,
         })
       )
-      .mutation(async ({ input }) => {
+      .mutation(async ({ ctx, input }) => {
+        if (dropAsSpam("bottleneck", ctx.req, input, [input.name, input.company], [input.biggestChallenge, input.desiredOutcome, input.industry]))
+          return quietSuccess;
         const id = databaseConfigured() ? await insertBottleneckAssessment({
           name: input.name,
           company: input.company,
@@ -203,9 +241,12 @@ export const appRouter = router({
           challenge: z.string().optional().default(""),
           budget: z.string().optional().default(""),
           timeline: z.string().optional().default(""),
+          ...spamFields,
         })
       )
-      .mutation(async ({ input }) => {
+      .mutation(async ({ ctx, input }) => {
+        if (dropAsSpam("contact", ctx.req, input, [input.name, input.organization || input.company], [input.message || input.challenge, input.procurementReference]))
+          return quietSuccess;
         const message = input.message || input.challenge;
         if (!message.trim()) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Please describe your request." });
@@ -282,9 +323,12 @@ export const appRouter = router({
           certifications: z.string().optional().default(""),
           targetMarkets: z.string().optional().default(""),
           additionalInformation: z.string().optional().default(""),
+          ...spamFields,
         })
       )
-      .mutation(async ({ input }) => {
+      .mutation(async ({ ctx, input }) => {
+        if (dropAsSpam("trade", ctx.req, input, [input.contactName, input.company], [input.productCommodity, input.specifications, input.additionalInformation]))
+          return quietSuccess;
         const isBuyer = input.inquiryType === "buyer";
         const inquiryLabel = isBuyer ? "Buyer Sourcing Request" : "Supplier Partnership Inquiry";
         const id = databaseConfigured() ? await insertTradeInquiry({
