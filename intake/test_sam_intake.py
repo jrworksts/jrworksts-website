@@ -37,7 +37,13 @@ def test_no_key(capsys=None):
     finally: sys.stdout = old
     assert '"status": "unavailable"' in buf.getvalue()
 
+def test_supply_lane():
+    assert s.lane_of(["supply:423430+SBA"]) == "supply"
+    assert s.lane_of(["supply:423430+SBA", "naics:541810"]) == "services"
+    labels = [l for _, l in s.searches()]
+    assert sum(l.startswith("supply:") for l in labels) == len(s.SUPPLY) * len(s.SUPPLY_SET_ASIDES)
+
 if __name__ == "__main__":
-    for f in [test_filters_and_dedupes, test_errors_reported, test_no_key]:
+    for f in [test_filters_and_dedupes, test_errors_reported, test_no_key, test_supply_lane]:
         f(); print("ok", f.__name__)
     print("searches per run:", len(list(s.searches())))

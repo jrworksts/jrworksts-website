@@ -8,6 +8,10 @@ API = "https://api.sam.gov/opportunities/v2/search"
 DIRECT = ["541810", "541820", "541613", "541511", "541512", "519130", "516210", "519290",
           "541430", "541890", "541910"]
 KEYWORDS = ["advertising", "website", "accessibility remediation", "video production"]
+# Supply/resale lane (owner, Dec 11, 2026): small product buys JRWorks can quote from a supplier
+# and resell with a markup. Searched only with small-business / HUBZone set-asides to stay small.
+SUPPLY = ["423430", "334111", "334118", "423410", "423690", "334310", "424120", "513210", "511210"]
+SUPPLY_SET_ASIDES = ("SBA", "HZC")
 LOOKBACK_DAYS = int(os.environ.get("SAM_LOOKBACK_DAYS", "90"))
 
 
@@ -22,6 +26,9 @@ def searches():
         yield {"title": k}, f"keyword:{k}"
         for sa in ("SBA", "SBP"):
             yield {"title": k, "typeOfSetAside": sa}, f"keyword:{k}+{sa}"
+    for n in SUPPLY:
+        for sa in SUPPLY_SET_ASIDES:
+            yield {"ncode": n, "typeOfSetAside": sa}, f"supply:{n}+{sa}"
 
 
 def fetch(params, key, opener=urllib.request.urlopen):
@@ -49,7 +56,13 @@ def slim(o, query):
         "postedDate": o.get("postedDate"), "responseDeadLine": o.get("responseDeadLine"),
         "state": (pop.get("state") or {}).get("code"),
         "url": f"https://sam.gov/opp/{o.get('noticeId')}/view", "queries": [query],
+        "lane": lane_of([query]),
     }
+
+
+def lane_of(queries):
+    """'supply' only when every query that found the notice is a supply query."""
+    return "supply" if queries and all(q.startswith("supply:") for q in queries) else "services"
 
 
 def is_open(o, now):
@@ -86,6 +99,7 @@ def run(key, now=None, opener=urllib.request.urlopen, sleep=time.sleep):
             if nid in found:
                 if label not in found[nid]["queries"]:
                     found[nid]["queries"].append(label)
+                    found[nid]["lane"] = lane_of(found[nid]["queries"])
             else:
                 found[nid] = slim(o, label)
         sleep(1)
